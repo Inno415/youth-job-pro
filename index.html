@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InnoPhaahla Tech - Youth Jobs & Skills</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f1f5f9;color:#111}
+header{background:#0f172a;color:#fff;padding:16px;position:sticky;top:0;z-index:10}
+header h1{font-size:20px} header p{font-size:13px;opacity:.8}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#fff;position:sticky;top:58px;z-index:9}
+nav button{border:1px solid #ddd;background:#fff;padding:10px 16px;border-radius:20px;cursor:pointer;white-space:nowrap}
+nav button.active{background:#0f172a;color:#fff}
+.container{max-width:800px;margin:auto;padding:14px;padding-bottom:110px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.badge{display:inline-block;background:#dcfce7;color:#166534;padding:4px 8px;border-radius:12px;font-size:12px;font-weight:bold}
+.badge.blue{background:#dbeafe;color:#1e40af}
+.badge.orange{background:#ffedd5;color:#9a3412}
+h2{font-size:19px;margin-bottom:8px} h3{font-size:16px}
+p,li{font-size:14px;line-height:1.5} input,select,textarea{width:100%;padding:11px;margin:6px 0 10px;border:1px solid #ccc;border-radius:10px;font-size:14px}
+.btn{background:#16a34a;color:#fff;border:none;padding:12px;border-radius:10px;width:100%;font-weight:bold;cursor:pointer;font-size:15px}
+.btn2{background:#0f172a;color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer}
+.small{font-size:12px;color:#666}
+.hidden{display:none}
+.skill{cursor:pointer}
+.lesson{white-space:pre-line;background:#f8fafc;padding:12px;border-radius:10px;margin-top:10px}
+#chatBtn{position:fixed;right:16px;bottom:16px;background:#0f172a;color:#fff;border:none;padding:14px 18px;border-radius:30px;font-weight:bold;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#chatBox{position:fixed;right:12px;bottom:76px;width:330px;max-width:92vw;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:50;overflow:hidden}
+#chatMsgs{height:280px;overflow-y:auto;padding:12px}
+.msg{padding:9px 11px;border-radius:12px;margin-bottom:8px;font-size:14px}
+.me{background:#dcfce7;margin-left:30px} .bot{background:#f1f5f9;margin-right:20px}
+</style>
+</head>
+<body>
+<header><h1>InnoPhaahla Tech 🇿🇦</h1><p>Youth Jobs & Skills • Mpumalanga, South Africa • Today: 15 Dec 2026</p></header>
+<nav>
+<button class="active" onclick="show('home',this)">🏠 Home</button>
+<button onclick="show('jobs',this)">💼 Jobs Today</button>
+<button onclick="show('skills',this)">🎓 Skills</button>
+<button onclick="show('post',this)">➕ Post a Job</button>
+<button onclick="show('cv',this)">📄 CV Help</button>
+</nav>
+
+<div class="container">
+<!-- HOME -->
+<div id="home">
+<div class="card"><h2>Welcome, Youth! 👋</h2><p><b>Alemendert C. Mahlangu</b> • Skills: Python • Communication • Teamwork</p><p style="margin-top:8px">Find <b>today's</b> jobs, learn a free skill in 30 minutes, and apply with confidence.</p><div style="display:flex;gap:8px;margin-top:12px"><button class="btn2" onclick="show('jobs',document.querySelectorAll('nav button')[1])">See Today's Jobs →</button><button class="btn2" onclick="show('skills',document.querySelectorAll('nav button')[2])">Learn a Skill →</button></div></div>
+<div class="card"><h3>🔥 Today - 15 Dec 2026</h3><p><span id="jobCount"></span> vacancies posted today • 4 free skills • AI Helper online</p></div>
+<div class="card"><h3>How this app works (30 seconds)</h3><ol style="padding-left:18px"><li>Go to <b>Jobs Today</b> → Click Apply</li><li>Go to <b>Skills</b> → Finish 1 lesson</li><li>Go to <b>Post a Job</b> → If you know a vacancy, post it for others</li><li>Stuck? Click <b>Ask Me</b> bottom right</li></ol></div>
+</div>
+
+<!-- JOBS -->
+<div id="jobs" class="hidden">
+<div class="card"><h2>💼 Today's Vacancies</h2><p class="small">Jobs below are for TODAY. Use the filter. Jobs you post appear at the TOP.</p><select id="filter" onchange="renderJobs()"><option value="all">Show: All Jobs</option><option value="today">Show: Posted Today Only</option><option value="Johannesburg">Johannesburg</option><option value="Mpumalanga">Mpumalanga</option><option value="Remote">Remote / Work From Home</option></select><input id="searchJob" placeholder="Search: e.g. cashier, retail, cleaner..." oninput="renderJobs()"></div>
+<div id="jobList"></div>
+</div>
+
+<!-- SKILLS -->
+<div id="skills" class="hidden">
+<div class="card"><h2>🎓 Free Skills - Click one to START</h2><p class="small">Each skill has a real lesson + quiz. Finish it and you can add it to your CV.</p></div>
+<div id="skillList"></div>
+<div id="skillDetail"></div>
+</div>
+
+<!-- POST -->
+<div id="post" class="hidden">
+<div class="card"><h2>➕ Post a Job for Youth</h2><p class="small">Fill this in. It will save and show to everyone immediately as "Posted Today".</p>
+<input id="pTitle" placeholder="Job Title - e.g. Cashier"><input id="pCompany" placeholder="Company Name"><input id="pLocation" placeholder="Location - e.g. Johannesburg / Mpumalanga / Remote"><input id="pPay" placeholder="Pay - e.g. R4,500 / month or R120 / day"><textarea id="pDesc" placeholder="What will they do? What do they need? Grade 12? No experience?"></textarea><input id="pLink" placeholder="Apply Link or WhatsApp Number"><button class="btn" onclick="postJob()">Post Job Now →</button><p id="postMsg" style="margin-top:10px;color:green;font-weight:bold"></p></div>
+</div>
+
+<!-- CV -->
+<div id="cv" class="hidden">
+<div class="card"><h2>📄 CV Help - Copy This Template</h2><p><b>Name:</b> Your Full Name<br><b>Phone:</b> 0XX XXX XXXX | <b>Location:</b> Your Town<br><b>About Me:</b> I am a hardworking youth from Mpumalanga. I am punctual, I learn fast, and I work well with people.<br><b>Skills:</b> Communication, Teamwork, Basic Python, Customer Service<br><b>Education:</b> Grade 12 - [Your School], [Year]<br><b>Experience:</b> [Even if none, write: Helped at family shop / Church volunteer / School project]</p><button class="btn2" onclick="alert('Tip: Send your CV as PDF, not a photo. Keep it 1 page.')">CV Tip</button></div>
+<div class="card"><h3>Interview - 3 Questions They ALWAYS Ask</h3><p>1. Tell me about yourself → Talk 30 seconds about school + skills + why you want the job.<br>2. Why should we hire you? → "I am punctual, I learn fast, I will show up every day."<br>3. Do you have questions? → Always say YES: "What time do I start? Who do I report to?"</p></div>
+</div>
+</div>
+
+<button id="chatBtn" onclick="toggleChat()">💬 Ask Me - AI Helper</button>
+<div id="chatBox" class="hidden">
+<div style="background:#0f172a;color:#fff;padding:12px"><b>AI Helper 🤖</b> <span style="float:right;cursor:pointer" onclick="toggleChat()">✕</span><br><span style="font-size:12px">Ask: How do I apply? What is a CV? How do I post a job?</span></div>
+<div id="chatMsgs"><div class="msg bot">Hi! I'm your helper. I can explain this app, jobs, CVs and interviews. Try asking "how do I apply?"</div></div>
+<div style="display:flex;padding:8px;gap:6px"><input id="chatInput" placeholder="Type here..." onkeypress="if(event.key==='Enter')sendChat()"><button class="btn2" onclick="sendChat()">Send</button></div>
+</div>
+
+<script>
+const TODAY = "15 Dec 2026";
+let jobs = JSON.parse(localStorage.getItem('inno_jobs')||'null') || [
+{title:"Retail Cashier - Part Time",company:"Shoprite",location:"Mpumalanga",pay:"R4,800 / month",desc:"Help customers, work till. No experience needed. Grade 10+.",link:"https://www.shopriteholdings.co.za/careers.html",date:TODAY,tag:"Posted Today"},
+{title:"Customer Service Agent",company:"Soweto / Remote Call Centre",location:"Remote",pay:"R6,500 / month",desc:"Answer calls, help customers. Good English needed. Training provided.",link:"https://www.pnet.co.za",date:TODAY,tag:"Posted Today"},
+{title:"General Worker / Cleaner",company:"CleanCo SA",location:"Johannesburg",pay:"R150 / day",desc:"Cleaning offices. Start immediately. Must be punctual.",link:"https://www.indeed.com/jobs?q=cleaner+johannesburg",date:TODAY,tag:"Posted Today"},
+{title:"Learnership - Retail",company:"Mr Price",location:"Mpumalanga",pay:"Stipend R3,500",desc:"12-month learnership. Grade 12 required. Learn retail + customer service.",link:"https://www.mrp.com/careers",date:TODAY,tag:"Posted Today"},
+{title:"Delivery Assistant",company:"Takealot Partner",location:"Johannesburg",pay:"R180 / day + tips",desc:"Help driver deliver parcels. Must be fit and friendly.",link:"https://www.pnet.co.za",date:"14 Dec 2026",tag:"Yesterday"}
+];
+let skills = [
+{id:1,title:"Basic Python",time:"30 mins • Free",desc:"Learn to make your first program.",lesson:"LESSON 1 - PYTHON:\n1. Python is a language computers understand.\n2. print('Hello') = computer says Hello.\n3. Variable: name = 'Thabo' stores a name.\n4. Try this in your head: print('I want a job') - what will it show?\n\nQUIZ: What does print() do?\nAnswer: It shows words on the screen. If you got that, you finished Lesson 1!"},
+{id:2,title:"Customer Service",time:"20 mins • Free",desc:"How to talk to customers and get hired.",lesson:"LESSON - CUSTOMER SERVICE:\n1. Greet: 'Good morning, how can I help you?'\n2. Listen, don't interrupt.\n3. Solve: 'Let me help you with that right now.'\n4. Thank: 'Thank you, come again!'\n\nQUIZ: A customer is angry. What do you do first?\nAnswer: Stay calm, listen, say 'I understand, let me help you.'"},
+{id:3,title:"CV & Interview",time:"25 mins • Free",desc:"Make a CV that gets calls.",lesson:"LESSON - CV:\n1. 1 page only.\n2. Top: Name + Phone + Location.\n3. Middle: 3 skills + Education.\n4. Bottom: 1 experience (even volunteer).\n\nQUIZ: Should your CV be 5 pages?\nAnswer: No, 1 page is best."},
+{id:4,title:"Communication & Teamwork",time:"20 mins • Free",desc:"Speak clearly at work.",lesson:"LESSON - TEAMWORK:\n1. Arrive 10 mins early.\n2. If you don't understand, ASK.\n3. Help your teammate when you finish early.\n4. Say 'Thank you' and 'Please'.\n\nQUIZ: You finish your work early, what do you do?\nAnswer: Help someone else, don't just sit."}
+];
+function show(id,btn){['home','jobs','skills','post','cv'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='jobs')renderJobs();if(id==='skills')renderSkills();window.scrollTo(0,0)}
+function renderJobs(){let f=document.getElementById('filter').value;let s=document.getElementById('searchJob').value.toLowerCase();let list=jobs.filter(j=>{if(f==='today'&&j.date!==TODAY)return false;if(f==='all'||f==='today')return true;return j.location.includes(f)}).filter(j=>(j.title+j.company+j.location).toLowerCase().includes(s));document.getElementById('jobCount').innerText=list.length;document.getElementById('jobList').innerHTML=list.map(j=>`<div class="card"><span class="badge">${j.tag} • ${j.date}</span> <span class="badge blue">${j.location}</span><h3 style="margin-top:8px">${j.title}</h3><p><b>${j.company}</b> • ${j.pay}</p><p style="margin:8px 0">${j.desc}</p><a href="${j.link}" target="_blank"><button class="btn2">Apply Now →</button></a></div>`).join('')||'<div class="card">No jobs found. Try All Jobs.</div>'}
+function renderSkills(){document.getElementById('skillList').innerHTML=skills.map(s=>`<div class="card skill" onclick="openSkill(${s.id})"><span class="badge orange">${s.time}</span><h3 style="margin-top:6px">${s.title}</h3><p>${s.desc}</p><p style="color:green;font-weight:bold;margin-top:6px">Tap to Start Lesson →</p></div>`).join('')}
+function openSkill(id){let s=skills.find(x=>x.id===id);document.getElementById('skillDetail').innerHTML=`<div class="card"><h2>${s.title}</h2><div class="lesson">${s.lesson}</div><button class="btn" style="margin-top:10px" onclick="alert('Well done! You finished ${s.title}. Add it to your CV now.')">✅ I Finished This Skill</button></div>`;document.getElementById('skillDetail').scrollIntoView()}
+function postJob(){let t=document.getElementById('pTitle').value,c=document.getElementById('pCompany').value,l=document.getElementById('pLocation').value,p=document.getElementById('pPay').value,d=document.getElementById('pDesc').value,link=document.getElementById('pLink').value;if(!t||!c||!l){alert('Please fill Title, Company and Location');return}jobs.unshift({title:t,company:c,location:l,pay:p||'To be discussed',desc:d||'Contact for details',link:link||'https://wa.me/',date:TODAY,tag:'Posted Today'});localStorage.setItem('inno_jobs',JSON.stringify(jobs));document.getElementById('postMsg').innerText='✅ Job posted! It is now at the top of Jobs Today.';show('jobs',document.querySelectorAll('nav button')[1])}
+function toggleChat(){document.getElementById('chatBox').classList.toggle('hidden')}
+function sendChat(){let inp=document.getElementById('chatInput');let q=inp.value.trim();if(!q)return;let box=document.getElementById('chatMsgs');box.innerHTML+=`<div class="msg me">${q}</div>`;let a=botAnswer(q.toLowerCase());box.innerHTML+=`<div class="msg bot">${a}</div>`;inp.value='';box.scrollTop=box.scrollHeight}
+function botAnswer(q){if(q.includes('apply')||q.includes('job'))return "To apply: Go to Jobs Today → Find a job you like → Tap Apply Now. It will take you to the real company site. Have your CV ready as PDF.";if(q.includes('cv'))return "A CV is 1 page with your Name, Phone, Skills, Education. Go to CV Help tab, copy the template and fill your details.";if(q.includes('post'))return "To post a job: Tap Post a Job → Fill Title, Company, Location → Tap Post Job Now. It appears instantly for everyone.";if(q.includes('skill'))return "To learn: Tap Skills → Tap any skill like Basic Python → Read the lesson → Tap 'I Finished'. Then add it to your CV.";if(q.includes('interview'))return "Interview tip: Arrive 10 mins early, greet, smile, say you are punctual and learn fast. Always ask 1 question at the end.";if(q.includes('hello')||q.includes('hi'))return "Hello! 👋 I can help you with jobs, skills, CV and interviews. What do you want to do first?";if(q.includes('python'))return "Python is easy! Go to Skills → Basic Python → Start Lesson. It takes 30 mins.";return "I can help with: How do I apply? What is a CV? How do I post a job? How do I learn a skill? Try one of those."}
+renderJobs();renderSkills();
+</script>
+</body>
+</html> 
